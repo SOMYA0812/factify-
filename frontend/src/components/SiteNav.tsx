@@ -13,7 +13,7 @@ const items = [
     bgColor: 'rgb(24 23 28 / 92%)',
     textColor: '#f6f5f2',
     links: [
-      { label: 'Home', href: '/home', ariaLabel: 'Open workspace home' },
+      { label: 'Home', href: '/home', ariaLabel: 'Open Factify home' },
       { label: 'Check a claim', href: '/verify', ariaLabel: 'Check a claim' },
     ],
   },
@@ -27,11 +27,11 @@ const items = [
     ],
   },
   {
-    label: 'Trace',
+    label: 'Records',
     bgColor: 'rgb(20 19 24 / 92%)',
     textColor: '#f6f5f2',
     links: [
-      { label: 'Logs', href: '/history', ariaLabel: 'Open logs' },
+      { label: 'History', href: '/history', ariaLabel: 'Open history' },
       { label: 'Saved', href: '/bookmarks', ariaLabel: 'Open saved results' },
       { label: 'Settings', href: '/profile', ariaLabel: 'Open settings' },
     ],

@@ -38,7 +38,7 @@ export default function Dashboard() {
   const dominant = history.length ? verdictMix.reduce((best, item) => (item.value > best.value ? item : best), verdictMix[0]) : null;
   const latest = history[0]?.analysed_at
     ? new Date(history[0].analysed_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-    : 'No checks';
+    : 'No activity yet';
 
   const trendValues = (history.length ? history.slice(0, 12).reverse().map(item => item.confidence) : [0, 0, 0, 0, 0]).map(value => Math.max(0, Math.min(100, value)));
   const trendPoints = trendValues.map((value, index) => {
@@ -55,7 +55,7 @@ export default function Dashboard() {
           <p className="script-label mb-2 text-lg text-zinc-400">Insights</p>
           <h1 className="display-serif text-6xl font-bold leading-none sm:text-7xl">Signal room.</h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-zinc-400">
-            A cleaner read on what this session has checked, how verdicts are landing, and where confidence is moving.
+            Track verdicts, confidence, saved results, and recent evidence signals in one clear view.
           </p>
         </div>
         <GlowButton onClick={() => navigate('/verify')} radius={10} className="flex items-center gap-2 rounded-[10px] px-5 py-3 text-sm font-bold">
@@ -109,7 +109,7 @@ export default function Dashboard() {
           <div className="mb-5 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold">Verdict mix</h2>
-              <p className="mt-1 text-sm text-zinc-500">{history.length || 0} checks in this session</p>
+              <p className="mt-1 text-sm text-zinc-500">{history.length || 0} completed reviews</p>
             </div>
             <Activity size={18} className="text-zinc-300" />
           </div>
@@ -152,7 +152,7 @@ export default function Dashboard() {
             </div>
           ) : (
             <AnimatedList
-              items={['No checks in this session yet.', 'Run a claim, URL, or upload to populate the charts.', 'Saved results stay separate from the local log.']}
+              items={['No checks yet.', 'Run a claim, URL, or upload to populate the charts.', 'Saved results stay available for comparison.']}
               showGradients={false}
               displayScrollbar={false}
             />
@@ -162,8 +162,8 @@ export default function Dashboard() {
         <div className="site-surface p-5">
           <Bookmark size={18} className="mb-4 text-[#f7cdd2]" />
           <p className="text-4xl font-black leading-none">{bookmarks.length}</p>
-          <p className="mt-2 text-sm text-zinc-500">saved receipts</p>
-          <p className="mt-5 text-sm leading-6 text-zinc-400">Bookmarked results stay pinned for comparison after the session log changes.</p>
+          <p className="mt-2 text-sm text-zinc-500">saved results</p>
+          <p className="mt-5 text-sm leading-6 text-zinc-400">Bookmarked results stay pinned for future comparison and review.</p>
           <button onClick={() => navigate('/bookmarks')} className="mt-6 text-sm font-semibold text-zinc-300 transition-colors hover:text-white">
             Open saved
           </button>

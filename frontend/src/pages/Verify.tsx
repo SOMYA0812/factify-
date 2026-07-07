@@ -40,12 +40,12 @@ const tabs: Array<{ id: Tab; label: string; helper: string; icon: typeof FileTex
 const brief = [
   { label: 'Input', text: 'Exact wording gives the cleanest verdict.' },
   { label: 'Signals', text: 'Credibility, source match, and model confidence are combined.' },
-  { label: 'Receipt', text: 'Every completed check is added to the local log.' },
+  { label: 'Record', text: 'Completed reviews are saved to your history.' },
 ];
 
 function LoadingOverlay() {
   const [message, setMessage] = useState(0);
-  const messages = ['Reading the claim', 'Comparing source signals', 'Composing the receipt'];
+  const messages = ['Reading the claim', 'Comparing source signals', 'Preparing the result'];
 
   useEffect(() => {
     const timer = setInterval(() => setMessage(current => Math.min(current + 1, messages.length - 1)), 850);
@@ -143,9 +143,9 @@ export default function Verify() {
       <div className="mx-auto -mt-2 max-w-[100rem] space-y-6 sm:-mt-4">
         <header className="grid gap-5 xl:grid-cols-[0.94fr_1.06fr] xl:items-start">
           <div>
-            <h1 className="display-serif max-w-3xl text-6xl font-bold leading-none sm:text-7xl">Verification studio.</h1>
+            <h1 className="display-serif max-w-3xl text-6xl font-bold leading-none sm:text-7xl">Verify a claim.</h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-zinc-400">
-              Drop in a claim, article, or receipt. Factify keeps the workflow quiet: one input, one verdict, and a clear trail.
+              Submit a claim, article, PDF, or screenshot. Factify returns a verdict, confidence score, and supporting evidence signals.
             </p>
           </div>
 
@@ -187,13 +187,13 @@ export default function Verify() {
             <div className="site-surface p-5">
               <div className="mb-5 flex items-center gap-2">
                 <ShieldCheck size={18} className="text-[#d8e6ff]" />
-                <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-zinc-300">Check path</h2>
+                <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-zinc-300">Review steps</h2>
               </div>
               <div className="space-y-4">
                 {[
-                  { icon: FileScan, label: 'Normalize input', value: readyLabel },
-                  { icon: Layers2, label: 'Read signals', value: 'Source and model layers' },
-                  { icon: CheckCircle2, label: 'Return verdict', value: 'Saved to local history' },
+                  { icon: FileScan, label: 'Prepare evidence', value: readyLabel },
+                  { icon: Layers2, label: 'Analyze signals', value: 'Source and model indicators' },
+                  { icon: CheckCircle2, label: 'Show verdict', value: 'Available in history' },
                 ].map(({ icon: Icon, label, value }) => (
                   <div key={label} className="flex gap-3">
                     <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-[8px] border border-white/10 bg-white/[0.035] text-zinc-300">
@@ -232,7 +232,7 @@ export default function Verify() {
                   className="min-h-[330px] w-full resize-none rounded-[10px] border border-white/12 bg-black/28 p-5 text-[15px] leading-7 text-[#f6f5f2] outline-none transition-colors placeholder:text-zinc-600 focus:border-white/24"
                 />
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-500">
-                  <span>Minimum 20 characters for a stable pass.</span>
+                  <span>Add enough detail for a reliable result.</span>
                   <div className="flex gap-4">
                     <button type="button" onClick={toggleVoice} className="flex items-center gap-1.5 hover:text-white">
                       {listening ? <MicOff size={14} /> : <Mic size={14} />}

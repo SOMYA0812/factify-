@@ -59,7 +59,7 @@ export default function Profile() {
         <div>
           <p className="script-label mb-2 text-lg text-zinc-400">Settings</p>
           <h1 className="display-serif text-6xl font-bold leading-none sm:text-7xl">Preferences.</h1>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-zinc-400">Tune how the workspace behaves while keeping the interface quiet and readable.</p>
+          <p className="mt-4 max-w-2xl text-base leading-7 text-zinc-400">Adjust review preferences, alerts, and saved-result behavior for your fact checks.</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           {[
@@ -80,12 +80,12 @@ export default function Profile() {
         <div className="site-surface p-5">
           <div className="mb-5 flex items-center gap-3">
             <Settings2 size={18} className="text-[#d8e6ff]" />
-            <h2 className="text-lg font-bold">Workspace controls</h2>
+            <h2 className="text-lg font-bold">Review controls</h2>
           </div>
           <div className="space-y-3">
             {[
               { icon: Moon, label: 'Quiet mode', detail: 'Keeps motion and visual emphasis restrained.', value: quiet, onChange: setQuiet },
-              { icon: Save, label: 'Auto-save results', detail: 'Pins completed checks into saved receipts.', value: autoSave, onChange: setAutoSave },
+              { icon: Save, label: 'Auto-save results', detail: 'Pins completed checks into saved results.', value: autoSave, onChange: setAutoSave },
               { icon: Bell, label: 'Completion alert', detail: 'Shows a light notification when a check returns.', value: alerts, onChange: setAlerts },
             ].map(item => <ToggleRow key={item.label} {...item} />)}
           </div>
@@ -137,7 +137,7 @@ export default function Profile() {
         <div className="site-surface p-5">
           <div className="mb-5 flex items-center gap-3">
             <Database size={18} className="text-[#f1e6c8]" />
-            <h2 className="text-lg font-bold">Session data</h2>
+            <h2 className="text-lg font-bold">Activity</h2>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {[
@@ -160,11 +160,11 @@ export default function Profile() {
           <div className="grid gap-3 sm:grid-cols-2">
             <button onClick={() => navigate('/history')} className="rounded-[10px] border border-white/10 bg-white/[0.025] p-4 text-left transition-colors hover:border-white/20 hover:bg-white/[0.05]">
               <p className="text-sm font-bold">Open logs</p>
-              <p className="mt-1 text-xs leading-5 text-zinc-500">Review every check from this session.</p>
+              <p className="mt-1 text-xs leading-5 text-zinc-500">Review every completed check.</p>
             </button>
             <button onClick={() => navigate('/bookmarks')} className="rounded-[10px] border border-white/10 bg-white/[0.025] p-4 text-left transition-colors hover:border-white/20 hover:bg-white/[0.05]">
               <p className="text-sm font-bold">Open saved</p>
-              <p className="mt-1 text-xs leading-5 text-zinc-500">Compare receipts you pinned earlier.</p>
+              <p className="mt-1 text-xs leading-5 text-zinc-500">Compare results you pinned earlier.</p>
             </button>
           </div>
         </div>

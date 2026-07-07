@@ -27,8 +27,8 @@ export default function History() {
     <div className="space-y-6">
       <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <p className="script-label mb-2 text-lg text-zinc-400">Logs</p>
-          <h1 className="display-serif text-6xl font-bold leading-none sm:text-7xl">Your trace.</h1>
+          <p className="script-label mb-2 text-lg text-zinc-400">History</p>
+          <h1 className="display-serif text-6xl font-bold leading-none sm:text-7xl">Review history.</h1>
         </div>
         <GlowButton onClick={() => navigate('/verify')} radius={10} className="flex items-center gap-2 rounded-[10px] px-5 py-3 text-sm font-bold">
           New check <ArrowRight size={16} />
@@ -39,7 +39,7 @@ export default function History() {
         <div className="flex flex-col gap-3 md:flex-row">
           <div className="flex flex-1 items-center gap-3 rounded-[10px] border border-white/10 bg-black/25 px-4 py-3">
             <Search size={16} className="text-zinc-500" />
-            <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search logs" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-zinc-600" />
+            <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search history" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-zinc-600" />
           </div>
           <div className="flex flex-wrap gap-2">
             {filters.map(item => (
@@ -68,7 +68,7 @@ export default function History() {
         </div>
       ) : (
         <div className="site-surface p-5">
-          <AnimatedList items={['No logs match this view.', 'Run a check to create your first entry.']} showGradients={false} displayScrollbar={false} />
+          <AnimatedList items={['No checks match this view.', 'Run a review to create your first entry.']} showGradients={false} displayScrollbar={false} />
         </div>
       )}
     </div>

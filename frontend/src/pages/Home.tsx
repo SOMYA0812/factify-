@@ -35,14 +35,14 @@ export default function Home() {
     setListening(true);
   };
 
-  const recent = history.length ? history.slice(0, 6).map(item => `${item.verdict} / ${item.text}`) : ['No checks yet. Start with a claim, link, or upload.'];
+  const recent = history.length ? history.slice(0, 6).map(item => `${item.verdict} / ${item.text}`) : ['Start with a claim, article link, PDF, or screenshot.'];
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
       <section>
-        <p className="script-label mb-3 text-lg text-zinc-400">Workspace</p>
-        <h1 className="display-serif text-6xl font-bold leading-none sm:text-7xl">What needs checking?</h1>
-        <p className="mt-5 max-w-2xl text-zinc-300">Paste the thing. Pick the source type later. The interface stays out of the way.</p>
+        <p className="script-label mb-3 text-lg text-zinc-400">Fact check</p>
+        <h1 className="display-serif text-6xl font-bold leading-none sm:text-7xl">What should we verify?</h1>
+        <p className="mt-5 max-w-2xl text-zinc-300">Paste a claim, article, or paragraph. Factify will guide the review and return a clear verdict.</p>
 
         <div className="mt-8 site-surface p-3">
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -69,7 +69,7 @@ export default function Home() {
           {[
             { icon: FileSearch, label: 'Text', to: '/verify?tab=text' },
             { icon: UploadCloud, label: 'Upload', to: '/verify?tab=file' },
-            { icon: History, label: 'Logs', to: '/history' },
+            { icon: History, label: 'History', to: '/history' },
           ].map(({ icon: Icon, label, to }) => (
             <button key={label} onClick={() => navigate(to)} className="rounded-[10px] border border-white/10 bg-white/[0.025] p-4 text-left transition-colors hover:bg-white/[0.055]">
               <Icon size={18} className="mb-3 text-zinc-200" />
@@ -82,7 +82,7 @@ export default function Home() {
       <aside className="space-y-4">
         <div className="site-surface p-5">
           <div className="mb-4 flex items-center justify-between">
-            <p className="font-semibold">Recent logs</p>
+            <p className="font-semibold">Recent checks</p>
             <span className="text-sm text-zinc-500">{history.length}</span>
           </div>
           <AnimatedList items={recent} displayScrollbar={history.length > 4} showGradients={history.length > 4} onItemSelect={() => navigate('/history')} />

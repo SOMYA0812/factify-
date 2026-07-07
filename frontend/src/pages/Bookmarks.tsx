@@ -14,7 +14,7 @@ export default function Bookmarks() {
       <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
           <p className="script-label mb-2 text-lg text-zinc-400">Saved</p>
-          <h1 className="display-serif text-6xl font-bold leading-none sm:text-7xl">Pinned checks.</h1>
+          <h1 className="display-serif text-6xl font-bold leading-none sm:text-7xl">Saved results.</h1>
         </div>
         <GlowButton onClick={() => navigate('/verify')} radius={10} className="flex items-center gap-2 rounded-[10px] px-5 py-3 text-sm font-bold">
           New check <ArrowRight size={16} />
