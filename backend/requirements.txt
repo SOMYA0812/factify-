@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+numpy
+python-multipart
+pydantic
+httpx
+beautifulsoup4
+requests
+python-jose
+passlib
+aiofiles
+PyPDF2
