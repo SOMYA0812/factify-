@@ -1,220 +1,174 @@
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  BarChart3, TrendingUp, Activity, CheckCircle,
-  XCircle, AlertTriangle, Shield, ArrowRight, Cpu
+  Activity,
+  ArrowRight,
+  Bookmark,
+  ChartNoAxesCombined,
+  CircleCheck,
+  CircleHelp,
+  CircleX,
+  Gauge,
+  Sparkles,
+  TrendingUp,
 } from 'lucide-react';
-import {
-  AreaChart, Area, BarChart, Bar,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell
-} from 'recharts';
-import { useApp } from '../context/AppContext';
+import AnimatedList from '../components/AnimatedList';
+import GlowButton from '../components/GlowButton';
 import VerdictBadge from '../components/VerdictBadge';
+import { useApp } from '../context/useApp';
 
-const AREA_DATA = [
-  { day: 'Mon', verifications: 12, accurate: 11 },
-  { day: 'Tue', verifications: 19, accurate: 17 },
-  { day: 'Wed', verifications: 8,  accurate: 7  },
-  { day: 'Thu', verifications: 24, accurate: 22 },
-  { day: 'Fri', verifications: 31, accurate: 29 },
-  { day: 'Sat', verifications: 15, accurate: 14 },
-  { day: 'Sun', verifications: 27, accurate: 25 },
-];
-
-const BAR_DATA = [
-  { category: 'Politics', count: 45 },
-  { category: 'Health',   count: 32 },
-  { category: 'Science',  count: 28 },
-  { category: 'Tech',     count: 19 },
-  { category: 'Finance',  count: 14 },
-];
-
-const PIE_DATA = [
-  { name: 'TRUE',           value: 58, color: '#4ade80' },
-  { name: 'PARTIALLY TRUE', value: 27, color: '#facc15' },
-  { name: 'FALSE',          value: 15, color: '#f87171' },
-];
-
-const TOOLTIP_STYLE = {
-  backgroundColor: 'rgba(20,10,40,0.9)',
-  border: '1px solid rgba(168,85,247,0.3)',
-  borderRadius: 12,
-  color: '#e2d9f3',
-  fontSize: 12,
-};
-
-const TRENDING_NOW = [
-  { topic: 'Vaccine misinformation', delta: '+18%' },
-  { topic: 'Climate denial claims',  delta: '+12%' },
-  { topic: 'AI deepfake videos',     delta: '+31%' },
-  { topic: 'Election fraud claims',  delta: '+8%'  },
-];
+const chartWidth = 520;
+const chartHeight = 180;
+const chartPad = 18;
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { history } = useApp();
+  const { history, bookmarks } = useApp();
+  const trueCount = history.filter(item => item.verdict === 'TRUE').length;
+  const partialCount = history.filter(item => item.verdict === 'PARTIALLY TRUE').length;
+  const falseCount = history.filter(item => item.verdict === 'FALSE').length;
+  const averageConfidence = history.length ? Math.round(history.reduce((sum, item) => sum + item.confidence, 0) / history.length) : 0;
 
-  const totals = history.reduce(
-    (acc, h) => {
-      acc.total++;
-      if (h.verdict === 'TRUE')           acc.real++;
-      else if (h.verdict === 'FALSE')     acc.fake++;
-      else                                acc.partial++;
-      return acc;
-    },
-    { total: 0, real: 0, fake: 0, partial: 0 }
-  );
+  const verdictMix = useMemo(() => [
+    { label: 'True', value: trueCount, color: '#a7f3d0', icon: CircleCheck },
+    { label: 'Partial', value: partialCount, color: '#e5dcc8', icon: CircleHelp },
+    { label: 'False', value: falseCount, color: '#f4b8be', icon: CircleX },
+  ], [falseCount, partialCount, trueCount]);
 
-  const accuracy = totals.total > 0
-    ? Math.round(((totals.real + totals.partial * 0.5) / totals.total) * 100)
-    : 97;
+  const dominant = history.length ? verdictMix.reduce((best, item) => (item.value > best.value ? item : best), verdictMix[0]) : null;
+  const latest = history[0]?.analysed_at
+    ? new Date(history[0].analysed_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+    : 'No checks';
+
+  const trendValues = (history.length ? history.slice(0, 12).reverse().map(item => item.confidence) : [0, 0, 0, 0, 0]).map(value => Math.max(0, Math.min(100, value)));
+  const trendPoints = trendValues.map((value, index) => {
+    const x = chartPad + (index / Math.max(trendValues.length - 1, 1)) * (chartWidth - chartPad * 2);
+    const y = chartHeight - chartPad - (value / 100) * (chartHeight - chartPad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  const areaPoints = `${chartPad},${chartHeight - chartPad} ${trendPoints} ${chartWidth - chartPad},${chartHeight - chartPad}`;
 
   return (
-    <div className="space-y-6 animate-fade-up">
-      {/* ── Stats row ───────────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="space-y-7">
+      <header className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div>
+          <p className="script-label mb-2 text-lg text-zinc-400">Insights</p>
+          <h1 className="display-serif text-6xl font-bold leading-none sm:text-7xl">Signal room.</h1>
+          <p className="mt-4 max-w-2xl text-base leading-7 text-zinc-400">
+            A cleaner read on what this session has checked, how verdicts are landing, and where confidence is moving.
+          </p>
+        </div>
+        <GlowButton onClick={() => navigate('/verify')} radius={10} className="flex items-center gap-2 rounded-[10px] px-5 py-3 text-sm font-bold">
+          New check <ArrowRight size={16} />
+        </GlowButton>
+      </header>
+
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { icon: Shield,        label: 'Total Verified',  val: totals.total || 1240,   color: 'text-purple-400',  bg: 'bg-purple-500/10' },
-          { icon: CheckCircle,   label: 'True News',       val: totals.real  || 720,    color: 'text-green-400',   bg: 'bg-green-500/10'  },
-          { icon: XCircle,       label: 'Fake News',       val: totals.fake  || 186,    color: 'text-red-400',     bg: 'bg-red-500/10'    },
-          { icon: Activity,      label: 'AI Accuracy',     val: `${accuracy}%`,         color: 'text-violet-400',  bg: 'bg-violet-500/10' },
-        ].map(({ icon: Icon, label, val, color, bg }) => (
-          <div key={label} className="glass rounded-2xl p-5 border border-purple-500/20 hover:border-purple-400/40 transition-all">
-            <div className={`w-10 h-10 rounded-xl ${bg} flex items-center justify-center mb-3`}>
-              <Icon size={20} className={color} />
-            </div>
-            <p className={`text-2xl font-black ${color}`}>{val.toLocaleString()}</p>
-            <p className="text-xs text-gray-400 mt-1">{label}</p>
+          { icon: ChartNoAxesCombined, label: 'checks', value: history.length, tone: 'text-[#d8e6ff]' },
+          { icon: Gauge, label: 'avg confidence', value: `${averageConfidence}%`, tone: 'text-[#c9f7e2]' },
+          { icon: Sparkles, label: 'dominant', value: dominant?.label || 'none', tone: 'text-[#f1e6c8]' },
+          { icon: Bookmark, label: 'saved', value: bookmarks.length, tone: 'text-[#f7cdd2]' },
+        ].map(({ icon: Icon, label, value, tone }) => (
+          <div key={label} className="site-surface p-5">
+            <Icon size={18} className={`mb-4 ${tone}`} />
+            <p className="text-4xl font-black leading-none">{value}</p>
+            <p className="mt-2 text-sm text-zinc-500">{label}</p>
           </div>
         ))}
-      </div>
+      </section>
 
-      {/* ── Charts row ──────────────────────────────────── */}
-      <div className="grid lg:grid-cols-3 gap-5">
-        {/* Area chart */}
-        <div className="lg:col-span-2 glass rounded-2xl p-5 border border-purple-500/20">
-          <div className="flex items-center gap-2 mb-4">
-            <Activity size={16} className="text-purple-400" />
-            <h2 className="text-white font-bold text-sm">Weekly Verification Activity</h2>
+      <section className="grid gap-4 xl:grid-cols-[1.18fr_0.82fr]">
+        <div className="site-surface p-5">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold">Confidence trend</h2>
+              <p className="mt-1 text-sm text-zinc-500">Latest run: {latest}</p>
+            </div>
+            <TrendingUp size={18} className="text-[#d8e6ff]" />
           </div>
-          <ResponsiveContainer width="100%" height={200}>
-            <AreaChart data={AREA_DATA}>
-              <defs>
-                <linearGradient id="verGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%"  stopColor="#a855f7" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#a855f7" stopOpacity={0}   />
-                </linearGradient>
-                <linearGradient id="accGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%"  stopColor="#4ade80" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#4ade80" stopOpacity={0}   />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(168,85,247,0.1)" />
-              <XAxis dataKey="day" tick={{ fill: '#6b7280', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: '#6b7280', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={TOOLTIP_STYLE} />
-              <Area type="monotone" dataKey="verifications" stroke="#a855f7" fill="url(#verGrad)" strokeWidth={2} />
-              <Area type="monotone" dataKey="accurate"      stroke="#4ade80" fill="url(#accGrad)" strokeWidth={2} />
-            </AreaChart>
-          </ResponsiveContainer>
+
+          <div className="rounded-[10px] border border-white/10 bg-black/20 p-3">
+            <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="h-[210px] w-full overflow-visible" role="img" aria-label="Confidence trend graph">
+              {[25, 50, 75].map(line => {
+                const y = chartHeight - chartPad - (line / 100) * (chartHeight - chartPad * 2);
+                return <line key={line} x1={chartPad} x2={chartWidth - chartPad} y1={y} y2={y} stroke="rgba(255,255,255,.08)" />;
+              })}
+              <polygon points={areaPoints} fill="rgba(216,230,255,.10)" opacity={history.length ? 1 : 0.35} />
+              <polyline points={trendPoints} fill="none" stroke="#d8e6ff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" opacity={history.length ? 1 : 0.38} />
+              {trendValues.map((value, index) => {
+                const x = chartPad + (index / Math.max(trendValues.length - 1, 1)) * (chartWidth - chartPad * 2);
+                const y = chartHeight - chartPad - (value / 100) * (chartHeight - chartPad * 2);
+                return <circle key={`${value}-${index}`} cx={x} cy={y} r="5" fill="#08070b" stroke="#f6f5f2" strokeWidth="2" opacity={history.length ? 1 : 0.28} />;
+              })}
+            </svg>
+          </div>
         </div>
 
-        {/* Pie chart */}
-        <div className="glass rounded-2xl p-5 border border-purple-500/20">
-          <div className="flex items-center gap-2 mb-4">
-            <BarChart3 size={16} className="text-purple-400" />
-            <h2 className="text-white font-bold text-sm">Verdict Distribution</h2>
+        <div className="site-surface p-5">
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-bold">Verdict mix</h2>
+              <p className="mt-1 text-sm text-zinc-500">{history.length || 0} checks in this session</p>
+            </div>
+            <Activity size={18} className="text-zinc-300" />
           </div>
-          <ResponsiveContainer width="100%" height={160}>
-            <PieChart>
-              <Pie data={PIE_DATA} cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={3} dataKey="value">
-                {PIE_DATA.map((entry, i) => (
-                  <Cell key={i} fill={entry.color} opacity={0.85}
-                    style={{ filter: `drop-shadow(0 0 6px ${entry.color}60)` }} />
-                ))}
-              </Pie>
-              <Tooltip contentStyle={TOOLTIP_STYLE} />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="space-y-1.5 mt-2">
-            {PIE_DATA.map(({ name, value, color }) => (
-              <div key={name} className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
-                  <span className="text-gray-400">{name}</span>
+          <div className="space-y-4">
+            {verdictMix.map(({ label, value, color, icon: Icon }) => {
+              const percentage = history.length ? Math.round((value / history.length) * 100) : 0;
+              return (
+                <div key={label}>
+                  <div className="mb-2 flex items-center justify-between text-sm">
+                    <span className="flex items-center gap-2 font-semibold">
+                      <Icon size={15} style={{ color }} /> {label}
+                    </span>
+                    <span className="text-zinc-500">{value} / {percentage}%</span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-white/[0.07]">
+                    <div className="h-full rounded-full" style={{ width: `${Math.max(percentage, history.length ? 4 : 0)}%`, background: color }} />
+                  </div>
                 </div>
-                <span style={{ color }} className="font-bold">{value}%</span>
-              </div>
-            ))}
+              );
+            })}
           </div>
-        </div>
-      </div>
-
-      {/* ── Bar + Trending ──────────────────────────────── */}
-      <div className="grid lg:grid-cols-2 gap-5">
-        {/* Bar chart */}
-        <div className="glass rounded-2xl p-5 border border-purple-500/20">
-          <div className="flex items-center gap-2 mb-4">
-            <BarChart3 size={16} className="text-purple-400" />
-            <h2 className="text-white font-bold text-sm">Top Categories Verified</h2>
-          </div>
-          <ResponsiveContainer width="100%" height={180}>
-            <BarChart data={BAR_DATA} barSize={20}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(168,85,247,0.1)" />
-              <XAxis dataKey="category" tick={{ fill: '#6b7280', fontSize: 10 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: '#6b7280', fontSize: 10 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={TOOLTIP_STYLE} />
-              <Bar dataKey="count" fill="#a855f7" radius={[6, 6, 0, 0]}
-                style={{ filter: 'drop-shadow(0 0 6px rgba(168,85,247,0.5))' }} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* Trending topics */}
-        <div className="glass rounded-2xl p-5 border border-purple-500/20">
-          <div className="flex items-center gap-2 mb-4">
-            <TrendingUp size={16} className="text-purple-400" />
-            <h2 className="text-white font-bold text-sm">Trending Misinfo Topics</h2>
-          </div>
-          <div className="space-y-3">
-            {TRENDING_NOW.map(({ topic, delta }) => (
-              <div key={topic} className="flex items-center justify-between p-3 glass rounded-xl border border-purple-500/10
-                                          hover:border-purple-400/30 transition-all group cursor-pointer"
-                onClick={() => navigate('/verify', { state: { text: topic } })}>
-                <span className="text-sm text-gray-300 group-hover:text-white transition-colors">{topic}</span>
-                <span className="text-xs text-red-400 font-bold">{delta}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ── Recent activity ─────────────────────────────── */}
-      <div className="glass rounded-2xl p-5 border border-purple-500/20">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <Cpu size={16} className="text-purple-400" />
-            <h2 className="text-white font-bold text-sm">Recent Activity</h2>
-          </div>
-          <button onClick={() => navigate('/history')} className="text-xs text-purple-400 hover:text-purple-300 flex items-center gap-1">
-            View All <ArrowRight size={12} />
+          <button onClick={() => navigate('/history')} className="mt-6 text-sm font-semibold text-zinc-300 transition-colors hover:text-white">
+            Open full log
           </button>
         </div>
-        {history.length === 0 ? (
-          <div className="text-center py-8">
-            <AlertTriangle size={32} className="text-gray-600 mx-auto mb-2" />
-            <p className="text-gray-500 text-sm">No activity yet. Start verifying content!</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {history.slice(0, 5).map(item => (
-              <div key={item.id} className="flex items-center justify-between p-3 glass rounded-xl border border-purple-500/10">
-                <p className="text-sm text-gray-300 truncate flex-1 mr-3">{item.text}</p>
-                <VerdictBadge verdict={item.verdict} size="sm" />
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      </section>
+
+      <section className="grid gap-4 xl:grid-cols-[1fr_0.55fr]">
+        <div className="site-surface p-5">
+          <h2 className="mb-4 text-lg font-bold">Recent signals</h2>
+          {history.length ? (
+            <div className="space-y-2">
+              {history.slice(0, 8).map(item => (
+                <div key={item.id} className="grid gap-3 rounded-[10px] border border-white/10 bg-white/[0.025] p-3 sm:grid-cols-[1fr_auto_auto] sm:items-center">
+                  <p className="truncate text-sm text-zinc-300">{item.text}</p>
+                  <span className="text-xs font-semibold text-zinc-500">{item.confidence}% confidence</span>
+                  <VerdictBadge verdict={item.verdict} size="sm" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <AnimatedList
+              items={['No checks in this session yet.', 'Run a claim, URL, or upload to populate the charts.', 'Saved results stay separate from the local log.']}
+              showGradients={false}
+              displayScrollbar={false}
+            />
+          )}
+        </div>
+
+        <div className="site-surface p-5">
+          <Bookmark size={18} className="mb-4 text-[#f7cdd2]" />
+          <p className="text-4xl font-black leading-none">{bookmarks.length}</p>
+          <p className="mt-2 text-sm text-zinc-500">saved receipts</p>
+          <p className="mt-5 text-sm leading-6 text-zinc-400">Bookmarked results stay pinned for comparison after the session log changes.</p>
+          <button onClick={() => navigate('/bookmarks')} className="mt-6 text-sm font-semibold text-zinc-300 transition-colors hover:text-white">
+            Open saved
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

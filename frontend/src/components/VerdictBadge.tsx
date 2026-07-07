@@ -6,9 +6,9 @@ interface Props {
 }
 
 const config = {
-  TRUE:             { label: 'TRUE',           bg: 'bg-green-500/20',  border: 'border-green-400/50',  text: 'text-green-300',  glow: '0 0 20px rgba(74,222,128,0.4)'  },
-  'PARTIALLY TRUE': { label: 'PARTIALLY TRUE', bg: 'bg-yellow-500/20', border: 'border-yellow-400/50', text: 'text-yellow-300', glow: '0 0 20px rgba(250,204,21,0.4)'   },
-  FALSE:            { label: 'FALSE',          bg: 'bg-red-500/20',    border: 'border-red-400/50',    text: 'text-red-300',    glow: '0 0 20px rgba(248,113,113,0.4)'  },
+  TRUE:             { label: 'TRUE',           dot: 'bg-emerald-300' },
+  'PARTIALLY TRUE': { label: 'PARTIAL',        dot: 'bg-stone-300'   },
+  FALSE:            { label: 'FALSE',          dot: 'bg-rose-300'    },
 };
 
 const sizes = {
@@ -21,14 +21,9 @@ export default function VerdictBadge({ verdict, size = 'md' }: Props) {
   const c = config[verdict];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border font-semibold uppercase tracking-wider
-        ${c.bg} ${c.border} ${c.text} ${sizes[size]}`}
-      style={{ boxShadow: c.glow }}
+      className={`inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.035] font-semibold uppercase tracking-wider text-zinc-200 ${sizes[size]}`}
     >
-      <span className={`w-1.5 h-1.5 rounded-full ${
-        verdict === 'TRUE' ? 'bg-green-400' :
-        verdict === 'PARTIALLY TRUE' ? 'bg-yellow-400' : 'bg-red-400'
-      } animate-pulse`} />
+      <span className={`h-1.5 w-1.5 rounded-full ${c.dot}`} />
       {c.label}
     </span>
   );

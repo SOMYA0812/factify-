@@ -6,7 +6,6 @@ Architecture:
 """
 import os
 import re
-import numpy as np
 import logging
 
 logger = logging.getLogger(__name__)
@@ -14,6 +13,7 @@ logger = logging.getLogger(__name__)
 # ── optional tensorflow import (graceful fallback to mock) ────────────────────
 try:
     os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
+    import numpy as np
     import tensorflow as tf
     from tensorflow.keras.models import Sequential, load_model
     from tensorflow.keras.layers import (

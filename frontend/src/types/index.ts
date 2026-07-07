@@ -40,8 +40,3 @@ export interface Bookmark extends HistoryItem {
   note?: string;
 }
 
-export interface TrendingTopic {
-  topic: string;
-  count: number;
-  verdict: Verdict;
-}
